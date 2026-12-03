@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evently – Event Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1c2033;
+      --muted: #5d647a;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --indigo: #3b3fd8;
+      --indigo-dark: #2b2eb0;
+      --coral: #ff6b4a;
+      --line: #dde1ee;
+      --danger: #c62828;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .logo {
+      font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
+      line-height: 1.1;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 6vw;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: var(--indigo); }
+    .navbar nav { display: flex; gap: 24px; }
+    .navbar nav a { font-weight: 600; }
+    .navbar nav a:hover { color: var(--indigo); }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center;
+      padding: 80px 6vw;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 800; margin-bottom: 18px; }
+    .hero p { max-width: 46ch; color: var(--muted); margin-bottom: 26px; font-size: 1.1rem; }
+    .hero-card {
+      background: var(--indigo); color: #fff;
+      padding: 28px; border-radius: var(--radius);
+    }
+    .hero-date { font-family: "Bricolage Grotesque", sans-serif; font-size: 4rem; font-weight: 800; display: block; line-height: 1; }
+    .hero-date small { font-size: 1.4rem; margin-left: 8px; }
+    .hero-card p { color: #fff; margin: 10px 0 0; }
+    .hero-card .muted { color: #cfd1ff; }
+
+    /* Sections */
+    .section { padding: 64px 6vw; }
+    .section-alt { background: var(--surface); }
+    .section h2 { font-size: 2rem; font-weight: 800; margin-bottom: 28px; }
+
+    /* Event cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card .tag { align-self: flex-start; font-size: .8rem; font-weight: 600; color: var(--indigo); background: #e8e9ff; padding: 2px 10px; border-radius: 999px; }
+    .card h3 { font-size: 1.25rem; font-weight: 600; }
+    .card p { color: var(--muted); font-size: .95rem; }
+    .card .meta { font-size: .9rem; color: var(--ink); }
+    .card .btn { margin-top: auto; text-align: center; }
+    .seats { color: var(--coral) !important; font-weight: 600; font-size: .9rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-block; cursor: pointer;
+      font: inherit; font-weight: 600;
+      padding: 11px 22px; border-radius: 10px; border: 2px solid transparent;
+      transition: background .2s;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { background: var(--indigo-dark); }
+    .btn-ghost { background: transparent; border-color: var(--indigo); color: var(--indigo); }
+    .btn-ghost:hover { background: #e8e9ff; }
+
+    /* Form */
+    .form-wrap { max-width: 640px; margin: 0 auto; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; flex: 1; }
+    .row { display: flex; gap: 18px; }
+    label { font-weight: 600; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="number"], select {
+      font: inherit; padding: 11px 12px;
+      border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--indigo); outline: none; box-shadow: 0 0 0 3px #d9dafc; }
+    .field.invalid input, .field.invalid select { border-color: var(--danger); }
+    .error { color: var(--danger); min-height: 1.1em; font-size: .85rem; }
+    .check { display: flex; gap: 10px; align-items: center; font-weight: 400; margin-bottom: 4px; }
+    form .btn { margin-top: 14px; }
+
+    .confirmation {
+      background: #eef9f0; border: 1.5px solid #8fd19e;
+      padding: 28px; border-radius: var(--radius); text-align: center;
+    }
+    .confirmation h3 { font-size: 1.6rem; margin-bottom: 10px; }
+    .confirmation .btn { margin-top: 18px; }
+    .muted { color: var(--muted); }
+
+    /* Footer */
+    .footer { padding: 32px 6vw; background: var(--ink); color: #c9cde0; text-align: center; font-size: .95rem; }
+
+    /* Responsive */
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 6vw; }
+      .row { flex-direction: column; gap: 0; }
+      .navbar nav { gap: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#home" class="logo">Evently</a>
+    <nav>
+      <a href="#events">Events</a>
+      <a href="#register">Register</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Home / Hero -->
+  <section id="home" class="hero">
+    <div class="hero-text">
+      <h1>Find an event.<br />Save your seat.</h1>
+      <p>Workshops, hackathons and talks happening on campus this season. Register in under a minute.</p>
+      <a href="#events" class="btn btn-primary">Browse events</a>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <span class="hero-date">14<small>Jan</small></span>
+      <p>Next up: <strong>UI/UX Design Workshop</strong></p>
+      <p class="muted">Seminar Hall A · 10:00 AM</p>
+    </div>
+  </section>
+
+  <!-- Events -->
+  <section id="events" class="section">
+    <h2>Upcoming events</h2>
+    <div class="grid" id="eventGrid">
+      <!-- event cards are generated by the script below -->
+    </div>
+  </section>
+
+  <!-- Registration form -->
+  <section id="register" class="section section-alt">
+    <div class="form-wrap">
+      <h2>Register for an event</h2>
+
+      <form id="regForm" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" autocomplete="name" />
+          <small class="error" data-for="name"></small>
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" />
+          <small class="error" data-for="email"></small>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" name="phone" inputmode="numeric" placeholder="10-digit number" autocomplete="tel" />
+            <small class="error" data-for="phone"></small>
+          </div>
+          <div class="field">
+            <label for="college">College / organisation</label>
+            <input type="text" id="college" name="college" />
+            <small class="error" data-for="college"></small>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="event">Event</label>
+            <select id="event" name="event"></select>
+            <small class="error" data-for="event"></small>
+          </div>
+          <div class="field">
+            <label for="tickets">Number of seats</label>
+            <input type="number" id="tickets" name="tickets" min="1" max="5" value="1" />
+            <small class="error" data-for="tickets"></small>
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="terms" name="terms" />
+          I agree to follow the event guidelines.
+        </label>
+        <small class="error" data-for="terms"></small>
+
+        <button type="submit" class="btn btn-primary">Complete registration</button>
+      </form>
+
+      <!-- Confirmation (hidden until form is submitted) -->
+      <div id="confirmation" class="confirmation" hidden>
+        <h3>You're registered!</h3>
+        <p id="confirmText"></p>
+        <p class="muted">Registration ID: <strong id="regId"></strong></p>
+        <button type="button" class="btn btn-ghost" id="newReg">Register another person</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="footer">
+    <p>Evently · Event Registration Web App</p>
+    <p>help@evently.example · +91 98765 43210</p>
+  </footer>
+
+  <script>
+    // ---- Event data (edit these to match your design) ----
+    const events = [
+      { id: "ux",   title: "UI/UX Design Workshop", tag: "Workshop",  date: "14 Jan 2027", time: "10:00 AM", venue: "Seminar Hall A",  seats: 60,  desc: "Learn Figma frames, Auto Layout and prototyping hands-on." },
+      { id: "hack", title: "24-Hour Hackathon",     tag: "Hackathon", date: "22 Jan 2027", time: "9:00 AM",  venue: "Innovation Lab",  seats: 120, desc: "Build a working product with your team in a single day." },
+      { id: "web",  title: "Web Dev Bootcamp",      tag: "Bootcamp",  date: "29 Jan 2027", time: "9:30 AM",  venue: "Computer Lab 2",  seats: 40,  desc: "HTML, CSS and JavaScript from design file to deployed site." },
+      { id: "talk", title: "Industry Talk: Careers in Tech", tag: "Talk", date: "5 Feb 2027", time: "2:00 PM", venue: "Main Auditorium", seats: 300, desc: "Engineers and designers share how they got started." }
+    ];
+
+    const grid = document.getElementById("eventGrid");
+    const select = document.getElementById("event");
+    const form = document.getElementById("regForm");
+    const confirmation = document.getElementById("confirmation");
+
+    // ---- Render event cards and the dropdown ----
+    select.innerHTML = '<option value="">Select an event</option>';
+
+    events.forEach(ev => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <span class="tag">${ev.tag}</span>
+        <h3>${ev.title}</h3>
+        <p>${ev.desc}</p>
+        <p class="meta">${ev.date} · ${ev.time}<br>${ev.venue}</p>
+        <p class="seats">${ev.seats} seats available</p>
+        <a href="#register" class="btn btn-primary" data-event="${ev.id}">Register</a>
+      `;
+      grid.appendChild(card);
+
+      const opt = document.createElement("option");
+      opt.value = ev.id;
+      opt.textContent = `${ev.title} (${ev.date})`;
+      select.appendChild(opt);
+    });
+
+    // Clicking "Register" on a card pre-selects that event
+    grid.addEventListener("click", e => {
+      const btn = e.target.closest("[data-event]");
+      if (btn) {
+        select.value = btn.dataset.event;
+        showForm();
+      }
+    });
+
+    // ---- Validation ----
+    const rules = {
+      name:    v => v.trim().length >= 3 ? "" : "Enter your full name (at least 3 characters).",
+      email:   v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Enter a valid email address, like name@example.com.",
+      phone:   v => /^[6-9]\d{9}$/.test(v) ? "" : "Enter a 10-digit mobile number.",
+      college: v => v.trim() ? "" : "Enter your college or organisation.",
+      event:   v => v ? "" : "Select an event.",
+      tickets: v => (Number(v) >= 1 && Number(v) <= 5) ? "" : "Choose between 1 and 5 seats."
+    };
+
+    function setError(field, message) {
+      const el = document.querySelector(`.error[data-for="${field}"]`);
+      if (el) el.textContent = message;
+      const wrapper = document.getElementById(field)?.closest(".field");
+      if (wrapper) wrapper.classList.toggle("invalid", Boolean(message));
+    }
+
+    function validateField(field) {
+      const input = document.getElementById(field);
+      const message = rules[field](input.value);
+      setError(field, message);
+      return !message;
+    }
+
+    Object.keys(rules).forEach(field => {
+      document.getElementById(field).addEventListener("blur", () => validateField(field));
+    });
+
+    // ---- Submit ----
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+
+      let valid = Object.keys(rules).map(validateField).every(Boolean);
+
+      const terms = document.getElementById("terms");
+      setError("terms", terms.checked ? "" : "Agree to the guidelines to continue.");
+      if (!terms.checked) valid = false;
+
+      if (!valid) {
+        form.querySelector(".invalid input, .invalid select")?.focus();
+        return;
+      }
+
+      const ev = events.find(x => x.id === select.value);
+      const regId = "EVT-" + Date.now().toString(36).toUpperCase().slice(-6);
+      const record = {
+        id: regId,
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value,
+        college: form.college.value.trim(),
+        event: ev.title,
+        tickets: Number(form.tickets.value)
+      };
+
+      // Save in the browser (no backend needed for this lab)
+      const saved = JSON.parse(localStorage.getItem("registrations") || "[]");
+      saved.push(record);
+      localStorage.setItem("registrations", JSON.stringify(saved));
+
+      document.getElementById("confirmText").textContent =
+        `${record.name}, your ${record.tickets} seat(s) for ${ev.title} on ${ev.date} are confirmed. We sent the details to ${record.email}.`;
+      document.getElementById("regId").textContent = regId;
+
+      form.hidden = true;
+      confirmation.hidden = false;
+      confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    // ---- Reset to register another person ----
+    document.getElementById("newReg").addEventListener("click", showForm);
+
+    function showForm() {
+      confirmation.hidden = true;
+      form.hidden = false;
+    }
+  </script>
+</body>
+</html>
